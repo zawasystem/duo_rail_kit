@@ -1,7 +1,7 @@
 # Security reporting
 
 GitHub private vulnerability reporting was not enabled when checked on
-2026-11-01. Maintainers must enable it and verify that the reporting control is
+2026-12-01. Maintainers must enable it and verify that the reporting control is
 available before describing it as an active channel.
 
 Once enabled, use **Security → Advisories → Report a vulnerability** in
