@@ -40,7 +40,7 @@ your app's `pubspec.yaml`:
 ```yaml
 dependencies:
   duo_rail_kit: ^0.3.0
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
 ```
 
 Run `flutter pub get` and commit your app's `pubspec.lock`. To try a checkout
