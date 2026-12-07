@@ -24,7 +24,7 @@ and tags stay fixed: use a new version for later changes and never move a tag.
   instructions; check the publishing account and package destination.
 - Run the [contributor checks](../CONTRIBUTING.md) against the Flutter
   minimum in `pubspec.yaml` and the development version in `.fvmrc`.
-  CI and release validation cover Flutter 3.50.0 and 3.50.1.
+  CI and release validation cover Flutter 3.50.0 and 3.50.2.
   Verify installation from public SDK distributions.
 - Build the iOS example (CocoaPods is not provided) and the Android example,
   and check ordinary phone and tablet layouts.
