@@ -66,7 +66,7 @@ dependencies:
     path: {dependency_path}
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
+  material_ui: ^1.13.0
 flutter:
   uses-material-design: true
   config:

@@ -40,7 +40,7 @@ your app's `pubspec.yaml`:
 ```yaml
 dependencies:
   duo_rail_kit: ^0.3.0
-  material_ui: ^1.12.0
+  material_ui: ^1.13.0
 ```
 
 Run `flutter pub get` and commit your app's `pubspec.lock`. To try a checkout
@@ -64,7 +64,7 @@ for their FAB or vertical toolbar can stay on `^0.2.1` while migrating.
    include `GlobalMaterialLocalizations.delegates` from `material_ui` alongside
    the app's own delegates. This supplies the Material, Cupertino and Widgets
    translations used by controls, tooltips and menus.
-3. If the app uses Cupertino sheets, add `cupertino_ui: ^1.1.7` and replace
+3. If the app uses Cupertino sheets, add `cupertino_ui: ^1.1.8` and replace
    `package:flutter/cupertino.dart` with `package:cupertino_ui/cupertino_ui.dart`
    where the sheets are created. `VerticalBarPage` detects that package's
    `CupertinoSheetRoute` and leaves sheet actions in the page's own toolbar.

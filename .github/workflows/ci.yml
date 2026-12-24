@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         # Include the minimum and development SDKs once each.
-        flutter-version: ['3.50.0', '3.50.2']
+        flutter-version: ['3.50.0', '3.50.3']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
-          flutter-version: 3.50.2
+          flutter-version: 3.50.3
           channel: stable
           cache: false
       - name: Compile and inspect a disposable iOS host
