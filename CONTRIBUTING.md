@@ -7,7 +7,7 @@ the maintenance rules. Contributions are made under the [MIT License](LICENSE).
 ## Checks
 
 Work in a Git checkout to use `.fvmrc`, `tool/` and the workflows. The
-development SDK in `.fvmrc` is Flutter 3.50.3 (Dart 3.14.3). The minimum in
+development SDK in `.fvmrc` is Flutter 3.50.4 (Dart 3.14.4). The minimum in
 `pubspec.yaml` is Flutter 3.50.0 (Dart 3.14.0). From the package root:
 
 ```sh
@@ -33,7 +33,7 @@ View and the status display on a Simulator or device.
 ## CI
 
 - [`ci.yml`](https://github.com/zawasystem/duo_rail_kit/blob/main/.github/workflows/ci.yml)
-  checks the package and the example on Ubuntu with Flutter 3.50.0 and 3.50.3.
+  checks the package and the example on Ubuntu with Flutter 3.50.0 and 3.50.4.
   Its `native_ios` job runs the host build on a GitHub-hosted macOS runner only
   when dispatched from `main` with `native_ios`; it fails without the iOS 27.1
   SDK.
