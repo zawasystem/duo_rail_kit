@@ -3,7 +3,8 @@
 Screenshots of the example's normal entry point (`example/lib/main.dart`, which
 reads the native edge, with its `LIVE LAYOUT` badge) on the iOS 27.2 Simulator
 in Xcode 27.2, taken on 2026-11-04 (`overview.png`, `duo-right.png`, and
-`split-left.png` on 2026-11-06). What has been checked where is in the README's
+`split-left.png` on 2026-11-06), except `top-band.png`: iOS 27.3 in Xcode 27.3,
+2026-12-29. What has been checked where is in the README's
 [Verification status](../../README.md#verification-status). No customer data or
 external images are used.
 

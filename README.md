@@ -176,7 +176,11 @@ RailSideFab(
 );
 ```
 
-When enabled, the FAB sits 24 above the content bottom.
+When enabled, the FAB sits 24 above the content bottom. In the Duo inner
+portrait window, whose left rail comes from the width, the default is 50 (16
+above the bottom safe area). For the same 24 there, also enable it while
+`TopBarRegion.of(context)`, read above the content, is not null; the example
+does.
 
 ### Top band
 

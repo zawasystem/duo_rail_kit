@@ -105,6 +105,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('FAB keeps the outer display margin beside the inner portrait top band', (tester) async {
+    double margin() => tester.getRect(content).bottom - tester.getRect(fab).bottom;
+
+    // The outer display in portrait: a right system rail.
+    await preview(tester, size: const Size(466, 678));
+    expect(find.text('Right rail'), findsOneWidget);
+    final outer = margin();
+    expect(outer, 24);
+
+    // The inner display in portrait: a left rail by width, and the band.
+    await preview(
+      tester,
+      size: const Size(669, 951),
+      safeArea: const EdgeInsets.only(top: 82, bottom: 34),
+      edge: null,
+      topBar: _innerPortraitBand,
+    );
+    expect(find.text('Left rail'), findsOneWidget);
+    expect(margin(), outer);
+    expect(tester.getRect(content).right - tester.getRect(fab).right, 16);
+
+    // A tablet's width rail has no band and keeps Material's margin above the safe area.
+    await preview(
+      tester,
+      size: const Size(820, 1180),
+      safeArea: const EdgeInsets.only(top: 24, bottom: 20),
+      edge: null,
+    );
+    expect(find.text('Left rail'), findsOneWidget);
+    expect(margin(), 16 + 20);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('metrics show the top band and vertical bar regions that match the window', (tester) async {
     // The inner portrait window of [_innerPortraitBand].
     await preview(

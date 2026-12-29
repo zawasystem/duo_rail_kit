@@ -190,7 +190,9 @@ class _DemoShellState() extends State<_DemoShell> {
           ),
         ),
         content: RailSideFab(
-          enabled: rail.followsSystemBar,
+          // The band marks the Duo inner portrait window: its left rail comes from the width, but the FAB keeps the
+          // margin it has on the other Duo screens.
+          enabled: rail.followsSystemBar || metrics.topBar != null,
           child: MediaQuery(
             data: rail.removeRailEdge(data),
             child: _DemoContent(
@@ -555,7 +557,8 @@ class _DemoContentState() extends State<_DemoContent> {
             _Rule(
               '05',
               'Leave room for an action',
-              'RailSideFab keeps the action 24 pixels above the content bottom beside a system rail.',
+              'RailSideFab keeps the action 24 pixels above the content bottom beside a system rail '
+                  'and in the inner portrait window.',
             ),
             _Rule(
               '06',

@@ -1,17 +1,23 @@
+/// @docImport '../edge/bar_regions.dart';
+library;
+
 import 'package:material_ui/material_ui.dart';
 
-/// Shares FAB placement with content beside a bottom-aligned rail that follows the system bar.
+/// Shares FAB placement with content beside a bottom-aligned rail that follows the system bar, and optionally with the
+/// Duo inner portrait window.
 ///
 /// Use [locationOf] for the content Scaffold and [enabledOf] to reserve space in scrollable content, both from a
 /// context below this widget. The FAB sits [RailSideFabLocation.bottomMargin] above the content bottom, without the
 /// bottom safe-area inset.
 ///
 /// Always keep this widget in the tree and change only [enabled]; wrapping the content conditionally can recreate its
-/// state. Leave it disabled for width-based rails and bottom bars.
+/// state. Leave it disabled for bottom bars and width-based rails, except in the Duo inner portrait window
+/// ([TopBarRegion.of] is not null), where enabling it keeps the margin of the other Duo screens.
 class const RailSideFab({
   super.key,
 
-  /// Whether the content is beside a bottom-aligned rail that follows the system bar.
+  /// Whether the content is beside a bottom-aligned rail that follows the system bar, or in a Duo inner portrait
+  /// window that shares its FAB margin.
   required final bool enabled,
   required super.child,
 }) extends InheritedWidget {
