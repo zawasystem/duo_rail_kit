@@ -39,7 +39,7 @@ your app's `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  duo_rail_kit: ^0.3.0
+  duo_rail_kit: ^0.3.1
   material_ui: ^1.14.0
 ```
 
@@ -400,10 +400,11 @@ devices are unchecked:
   device fixture's safe area.
 - Tab shells, against UIKit's measured tab screens (widget tests cover them
   too).
-- On iOS 27.3, not in Split View: system rails cleared the camera in outer
-  portrait and both outer landscapes, also after rotating and folding, and
-  inner layouts matched 0.3.0 in all four orientations. The example's detail
-  page used the column in both outer landscapes.
+- On iOS 27.3, system rails cleared the camera in outer portrait and both outer
+  landscapes, also after rotating and folding, and inner layouts matched 0.3.0
+  in all four orientations. Both Split View windows reported the 27.2 regions.
+  The example's detail page used the column in both outer landscapes and the
+  right Split View window.
 
 Unmeasured: UIKit's reading order and RTL in the column, and whether a keyboard
 reaches the column and how UIKit responds. Unverified: whether a cell or
