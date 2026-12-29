@@ -29,6 +29,8 @@ final List<DuoWindow> _windows = [
   android,
   outerLandscapeRight,
   outerLandscapeLeft,
+  outerLandscapeRight273,
+  outerLandscapeLeft273,
   outerPortrait,
   outerPortraitBottom20.copyWith(name: 'iPhone Duo outer portrait with a bottom inset of 20'),
 ];

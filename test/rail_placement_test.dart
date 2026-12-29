@@ -140,8 +140,95 @@ void main() {
     });
   });
 
+  group('RailPlacement.itemsTopInset and itemsBottomInset', () {
+    late RailPlacement placement;
+
+    Widget app(DuoWindow window, {TransitionBuilder? around}) => duoApp(
+      window,
+      home: Builder(
+        builder: (context) {
+          final probe = Builder(
+            builder: (context) {
+              placement = RailPlacement.of(context, showsRailByWidth: (_) => true)!;
+              return const SizedBox.shrink();
+            },
+          );
+          return around == null ? probe : around(context, probe);
+        },
+      ),
+    );
+
+    for (final (window, top, bottom) in [
+      (outerLandscapeRight, 2.3, 82.0),
+      (outerLandscapeRight273, 2.3, 82.0),
+      (outerLandscapeLeft, 82.0, 34.0),
+      (outerLandscapeLeft273, 82.0, 34.0),
+      (outerPortrait, 174.0, 34.0),
+      (innerLandscape, 124.0, 34.0),
+      (rightWindow, 124.0, 34.0),
+      (leftWindow, 16.0, 34.0),
+      (firstFrame, 0.0, 0.0),
+      (innerPortrait, 0.0, 0.0),
+      (iPad, 0.0, 0.0),
+    ]) {
+      testWidgets('are the distances from the window to the item region: ${window.name}', (tester) async {
+        useWindow(tester, window);
+        await tester.pumpWidget(app(window));
+        expect((placement.itemsTopInset, placement.itemsBottomInset), (top, bottom));
+      });
+    }
+
+    for (final (name, window) in [
+      ('of the other edge', outerLandscapeRight.copyWith(edge: HorizontalEdge.left)),
+      ('sampled at another window size', outerLandscapeRight.copyWith(region: outerPortrait.region)),
+    ]) {
+      testWidgets('are 0 for a region $name', (tester) async {
+        useWindow(tester, window);
+        await tester.pumpWidget(app(window));
+        expect((placement.itemsTopInset, placement.itemsBottomInset), (0, 0));
+      });
+    }
+
+    testWidgets('follow a region that arrives after the edge', (tester) async {
+      useWindow(tester, outerLandscapeRight);
+      await tester.pumpWidget(
+        app((
+          name: outerLandscapeRight.name,
+          size: outerLandscapeRight.size,
+          padding: outerLandscapeRight.padding,
+          edge: outerLandscapeRight.edge,
+          region: null,
+          platform: outerLandscapeRight.platform,
+          statusBarHidden: outerLandscapeRight.statusBarHidden,
+        )),
+      );
+      expect((placement.itemsTopInset, placement.itemsBottomInset), (0, 0));
+      await tester.pumpWidget(app(outerLandscapeRight));
+      expect((placement.itemsTopInset, placement.itemsBottomInset), (2.3, 82));
+    });
+
+    for (final (keyboard, bottom) in [(20.0, 62.0), (34.0, 48.0), (60.0, 22.0), (82.0, 0.0), (300.0, 0.0)]) {
+      testWidgets('the bottom leaves out a keyboard of $keyboard', (tester) async {
+        useWindow(tester, outerLandscapeRight, keyboard: keyboard);
+        await tester.pumpWidget(app(outerLandscapeRight));
+        expect(placement.itemsBottomInset, bottom);
+      });
+    }
+
+    testWidgets('the bottom is 0 above a bar that covers the bottom inset', (tester) async {
+      useWindow(tester, outerLandscapeRight);
+      await tester.pumpWidget(
+        app(
+          outerLandscapeRight,
+          around: (context, child) => MediaQuery.removePadding(context: context, removeBottom: true, child: child!),
+        ),
+      );
+      expect(placement.itemsBottomInset, 0);
+    });
+  });
+
   group('RailPlacement value semantics', () {
-    test('equality and hashCode use edge, followsSystemBar, and statusBarHidden', () {
+    test('equality and hashCode use every field', () {
       const a = RailPlacement(edge: HorizontalEdge.right, followsSystemBar: true);
       const same = RailPlacement(edge: HorizontalEdge.right, followsSystemBar: true);
       const otherEdge = RailPlacement(edge: HorizontalEdge.left, followsSystemBar: true);
@@ -154,6 +241,14 @@ void main() {
       expect(a, isNot(otherHidden));
       expect(a.statusBarHidden, isFalse, reason: 'defaults to false');
       expect(otherHidden.toString(), contains('statusBarHidden: true'));
+      const otherBottom = RailPlacement(edge: HorizontalEdge.right, followsSystemBar: true, itemsBottomInset: 82);
+      expect(a, isNot(otherBottom));
+      expect(a.itemsBottomInset, 0, reason: 'defaults to 0');
+      expect(otherBottom.toString(), contains('itemsBottomInset: 82'));
+      const otherTop = RailPlacement(edge: HorizontalEdge.right, followsSystemBar: true, itemsTopInset: 82);
+      expect(a, isNot(otherTop));
+      expect(a.itemsTopInset, 0, reason: 'defaults to 0');
+      expect(otherTop.toString(), contains('itemsTopInset: 82'));
     });
   });
 
@@ -358,6 +453,109 @@ void main() {
         placement.centredRailSafeArea(const EdgeInsets.only(left: 84, bottom: 34)),
         const EdgeInsets.fromLTRB(0, top, 0, 34),
       );
+    });
+
+    test('raises the bottom to the end of the item region, above the camera', () {
+      const placement = RailPlacement(
+        edge: HorizontalEdge.right,
+        followsSystemBar: true,
+        statusBarHidden: true,
+        itemsBottomInset: 82,
+      );
+      expect(
+        placement.centredRailSafeArea(const EdgeInsets.only(right: 84, bottom: 34)),
+        const EdgeInsets.only(bottom: 82),
+      );
+      expect(
+        placement.centredRailSafeArea(const EdgeInsets.only(right: 84, bottom: 100)),
+        const EdgeInsets.only(bottom: 100),
+        reason: 'a larger bottom inset stays',
+      );
+    });
+
+    test('raises the top to the start of the item region, below the camera, while the status bar is hidden', () {
+      const hidden = RailPlacement(
+        edge: HorizontalEdge.left,
+        followsSystemBar: true,
+        statusBarHidden: true,
+        itemsTopInset: 82,
+      );
+      expect(
+        hidden.centredRailSafeArea(const EdgeInsets.only(left: 84, bottom: 34)),
+        const EdgeInsets.only(top: 82, bottom: 34),
+      );
+      expect(
+        hidden.centredRailSafeArea(const EdgeInsets.only(left: 84, top: 100, bottom: 34)),
+        const EdgeInsets.only(top: 100, bottom: 34),
+        reason: 'a larger top inset stays',
+      );
+      const visible = RailPlacement(edge: HorizontalEdge.right, followsSystemBar: true, itemsTopInset: 174);
+      expect(
+        visible.centredRailSafeArea(const EdgeInsets.only(right: 84, bottom: 34)),
+        const EdgeInsets.fromLTRB(0, RailPlacement.statusColumnBottom, 0, 34),
+        reason: 'the status display is the limit while it is visible',
+      );
+    });
+
+    group('a NavigationRail in outer landscape', () {
+      Future<void> pumpRail(WidgetTester tester, DuoWindow window, {required int tabs, required double alignment}) {
+        useWindow(tester, window);
+        return tester.pumpWidget(
+          duoApp(
+            window,
+            home: Builder(
+              builder: (context) {
+                final rail = RailLayout.of(context, showsRailByWidth: (_) => false, railWidth: 80);
+                return RailSideRow(
+                  railEdge: rail.edge,
+                  rail: SizedBox(
+                    width: rail.occupiedWidth,
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(padding: rail.centredSafeArea),
+                      child: NavigationRail(
+                        minWidth: rail.width,
+                        groupAlignment: alignment,
+                        scrollable: true,
+                        labelType: NavigationRailLabelType.all,
+                        selectedIndex: 0,
+                        destinations: [
+                          for (var n = 0; n < tabs; n++)
+                            NavigationRailDestination(icon: const Icon(Icons.circle), label: Text('Tab $n')),
+                        ],
+                      ),
+                    ),
+                  ),
+                  content: const SizedBox.expand(),
+                );
+              },
+            ),
+          ),
+        );
+      }
+
+      for (final window in [
+        outerLandscapeRight,
+        outerLandscapeRight273,
+        outerLandscapeLeft,
+        outerLandscapeLeft273,
+      ]) {
+        for (final alignment in [0.0, 1.0]) {
+          testWidgets('keeps every tab off the camera, alignment $alignment: ${window.name}', (tester) async {
+            final region = window.region!.rect;
+            await pumpRail(tester, window, tabs: 5, alignment: alignment);
+            expect(tester.getRect(find.byType(Icon).first).top, greaterThanOrEqualTo(region.top));
+            expect(tester.getRect(find.text('Tab 4')).bottom, lessThanOrEqualTo(region.bottom));
+            final ground = tester.getRect(find.byType(NavigationRail));
+            expect((ground.top, ground.bottom), (0, window.size.height), reason: 'the ground stays');
+
+            // Too many to fit: they scroll within the item region.
+            await pumpRail(tester, window, tabs: 8, alignment: alignment);
+            final viewport = tester.getRect(find.byType(SingleChildScrollView));
+            expect(viewport.top, greaterThanOrEqualTo(region.top));
+            expect(viewport.bottom, moreOrLessEquals(region.bottom));
+          });
+        }
+      }
     });
 
     test('column-free left Split View retains its safe area', () {

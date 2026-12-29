@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1
+
+- Keep the destinations of a system rail off the camera in Duo outer landscape.
+  `RailPlacement.centredRailSafeArea` and `RailLayout.centredSafeArea` now stay
+  within the system's item region there: below the camera in a left column and
+  above it in a right one. The distances are the new
+  `RailPlacement.itemsTopInset` and `itemsBottomInset`; the second leaves out a
+  keyboard. Other windows and width-based rails are unchanged.
+- Recognise the vertical bar column in outer landscape on iOS 27.3, where UIKit
+  places the item region 2 points further from the edge. `VerticalBarColumn` is
+  now as wide as the OS inset wherever that holds the region; it was 86 against
+  an inset of 84, so pushed pages kept their controls in the app bar.
+
 ## 0.3.0
 
 - Require Flutter 3.50.0 and Dart 3.14.0 or later within Dart 3.x.

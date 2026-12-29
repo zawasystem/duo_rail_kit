@@ -544,7 +544,8 @@ class _DemoContentState() extends State<_DemoContent> {
             _Rule(
               '03',
               'Share the status column',
-              'The system rail uses 96 pixels. centredRailSafeArea keeps controls clear of the status display.',
+              'The system rail uses 96 pixels. centredRailSafeArea keeps controls clear of the '
+                  'status display and the camera.',
             ),
             _Rule(
               '04',

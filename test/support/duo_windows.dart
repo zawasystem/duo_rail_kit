@@ -183,6 +183,29 @@ const DuoWindow outerLandscapeLeft = (
   statusBarHidden: true,
 );
 
+/// [outerLandscapeRight] as recorded, safe area included, on the iOS 27.3 Simulator: the item region starts 2
+/// points further from the edge than on iOS 27.2, and still ends above the camera at the column's bottom.
+final DuoWindow outerLandscapeRight273 = outerLandscapeRight.copyWith(
+  name: 'iPhone Duo outer landscape (right column), iOS 27.3',
+  region: const VerticalBarRegion(
+    rect: Rect.fromLTRB(604, 2.3, 652, 384),
+    edge: HorizontalEdge.right,
+    viewSize: Size(678, 466),
+    topBarTop: 26,
+  ),
+);
+
+/// [outerLandscapeLeft] as recorded, safe area included, on the iOS 27.3 Simulator.
+final DuoWindow outerLandscapeLeft273 = outerLandscapeLeft.copyWith(
+  name: 'iPhone Duo outer landscape (left column), iOS 27.3',
+  region: const VerticalBarRegion(
+    rect: Rect.fromLTRB(26, 82, 74, 432),
+    edge: HorizontalEdge.left,
+    viewSize: Size(678, 466),
+    topBarTop: 26,
+  ),
+);
+
 /// The iPhone Duo outer portrait display, with the bottom inset of 34. The region was recorded on the
 /// iOS 27.2 Simulator.
 const DuoWindow outerPortrait = (

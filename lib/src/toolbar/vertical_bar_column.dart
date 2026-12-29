@@ -23,8 +23,8 @@ class const VerticalBarColumn({
   /// The window size of the sample.
   required final Size viewSize,
 
-  /// The whole column at full window height: from the window edge to the item region's inner side
-  /// plus [innerMargin], or to the edge's OS safe-area inset when that is wider.
+  /// The whole column at full window height: as wide as the edge's OS safe-area inset when that holds the
+  /// item region, else from the window edge to the region's inner side plus [innerMargin].
   required final Rect column,
 
   /// Where cells go: the region's horizontal range, from the first cell's top to the region's bottom.
@@ -42,7 +42,8 @@ class const VerticalBarColumn({
   /// Visible size of a UIKit bar button inside its cell; a style hint for controls.
   static const double buttonExtent = 38;
 
-  /// Gap between the item region and the column's inner edge.
+  /// Gap between the item region and the column's inner edge where no OS inset holds the region, as in the
+  /// left Split View window. UIKit's own gap varies: 12, but 10 in outer landscape on iOS 27.3.
   static const double innerMargin = 12;
 
   /// The width of [column].
@@ -111,14 +112,15 @@ class const VerticalBarColumn({
     if (items.height + geometryTolerance < cellExtent) {
       return null;
     }
+    // The OS inset is the column where it holds the region: a wider one would cover the content beside it.
+    final regionExtent = switch (edge) {
+      HorizontalEdge.left => rect.right,
+      HorizontalEdge.right => viewSize.width - rect.left,
+    };
+    final width = ownInset >= regionExtent ? ownInset : regionExtent + innerMargin;
     final column = switch (edge) {
-      HorizontalEdge.left => Rect.fromLTRB(0, 0, math.max(ownInset, rect.right + innerMargin), viewSize.height),
-      HorizontalEdge.right => Rect.fromLTRB(
-        viewSize.width - math.max(ownInset, viewSize.width - rect.left + innerMargin),
-        0,
-        viewSize.width,
-        viewSize.height,
-      ),
+      HorizontalEdge.left => Rect.fromLTRB(0, 0, width, viewSize.height),
+      HorizontalEdge.right => Rect.fromLTRB(viewSize.width - width, 0, viewSize.width, viewSize.height),
     };
     return VerticalBarColumn(edge: edge, viewSize: viewSize, column: column, items: items);
   }

@@ -485,6 +485,22 @@ void main() {
       expect(tester.getRect(find.byTooltip('Share')), const Rect.fromLTRB(24, 142, 72, 190));
     });
 
+    for (final (window, back, share) in [
+      (outerLandscapeRight273, const Rect.fromLTRB(604, 26, 652, 74), const Rect.fromLTRB(604, 86, 652, 134)),
+      (outerLandscapeLeft273, const Rect.fromLTRB(26, 82, 74, 130), const Rect.fromLTRB(26, 142, 74, 190)),
+    ]) {
+      testWidgets('uses the column while the OS inset holds the item region: ${window.name}', (tester) async {
+        useWindow(tester, window);
+        final navigator = GlobalKey<NavigatorState>();
+        final record = _Record();
+        await tester.pumpWidget(_app(window, navigatorKey: navigator));
+        await _push(tester, navigator, (_) => _page(record: record));
+        expect(record.slots?.active, isTrue);
+        expect(tester.getRect(find.byTooltip('Back')), back);
+        expect(tester.getRect(find.byTooltip('Share')), share);
+      });
+    }
+
     testWidgets('taps in the gaps and in the empty column reach the page', (tester) async {
       useWindow(tester, innerLandscape);
       final navigator = GlobalKey<NavigatorState>();

@@ -144,7 +144,10 @@ RailSideRow(
   around its content stable.
 - `centredSafeArea` keeps a system rail's destinations below the status
   display (`RailPlacement.statusColumnBottom`, 152), for a centred rail or a
-  bottom-aligned group that can grow (large text, a keyboard).
+  bottom-aligned group that can grow (large text, a keyboard). In outer
+  landscape, where the camera is at the top of a left column or the bottom of a
+  right one, it keeps them within the system's item region
+  (`RailPlacement.itemsTopInset` and `itemsBottomInset`).
 - Beside content holding a `Navigator` (one per tab branch), a left rail is
   missing from the semantics tree, with `RailSideRow` or `VerticalBarShell`: the
   route's `ModalBarrier` blocks what is painted before it, up to the nearest
@@ -261,7 +264,7 @@ class ArticlePage extends StatelessWidget {
 | 3 | The route is a `PageRoute` outside a Cupertino sheet, and the route holding the page's Navigator, if any, is opaque. | Dialogs, sheets, menus, and Navigators inside them. |
 | 4 | The page is as wide as the window (within 0.5). | Pages in a pane or beside a rail. |
 | 5 | No ancestor `VerticalBarPage` uses the column. | A page nested in one that does. |
-| 6 | The OS inset on the column's edge, without `SideStatusBarInsets`' addition, is at least the column's width (within 0.5). | The left Split View window (inset 0). |
+| 6 | The OS inset on the column's edge, without `SideStatusBarInsets`' addition, holds the system's item region. | The left Split View window (inset 0). |
 | 7 | There is a back control or an action, and the column has room for them. | Too short a page. |
 
 #### Controls and behaviour
@@ -377,7 +380,8 @@ do.
 
 ### Verification status
 
-Checked on the iOS 27.2 Simulator only; iOS 27.1 and devices are unchecked:
+Checked on the iOS 27.2 Simulator, and on iOS 27.3 where noted; iOS 27.1 and
+devices are unchecked:
 
 - Region output ([measured values](#measured-values)).
 - On the outer display in portrait, the background location indicator moved
@@ -392,6 +396,10 @@ Checked on the iOS 27.2 Simulator only; iOS 27.1 and devices are unchecked:
   device fixture's safe area.
 - Tab shells, against UIKit's measured tab screens (widget tests cover them
   too).
+- On iOS 27.3, not in Split View: system rails cleared the camera in outer
+  portrait and both outer landscapes, also after rotating and folding, and
+  inner layouts matched 0.3.0 in all four orientations. The example's detail
+  page used the column in both outer landscapes.
 
 Unmeasured: UIKit's reading order and RTL in the column, and whether a keyboard
 reaches the column and how UIKit responds. Unverified: whether a cell or
@@ -440,6 +448,11 @@ Recorded through the example on the iOS 27.2 Simulator, 2026-11-04:
 
 iPhone 17 (both orientations) and iPad Air 11-inch (M4) reported neither;
 `topBarTop` was 24 wherever a vertical bar region was reported.
+
+On the iOS 27.3 Simulator, 2026-12-29, only outer landscape differed: UIKit's
+margin there is 26 instead of 24, so the region is x 604–652 (column right) or
+x 26–74 (column left), with the same y range and a `topBarTop` of 26. The
+safe-area inset stayed 84, and the column keeps that width.
 
 Rotating the Duo inner display on the iOS 27.2 Simulator, one payload mixed old
 and new values for up to about 30 ms: towards portrait, the old right edge with a

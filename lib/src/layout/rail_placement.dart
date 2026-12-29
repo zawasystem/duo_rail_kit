@@ -1,4 +1,3 @@
-/// @docImport '../edge/bar_regions.dart';
 /// @docImport 'rail_layout.dart';
 library;
 
@@ -8,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/geometry.dart';
 import '../core/horizontal_edge.dart';
+import '../edge/bar_regions.dart';
 import '../edge/vertical_bar_edge.dart';
 import 'side_status_bar_insets.dart';
 
@@ -23,7 +23,8 @@ class const RailPlacement({
   /// Whether the rail follows the native vertical bar edge.
   ///
   /// A rail that follows it covers that edge's status column ([occupiedWidth]); a width-based rail sits left of the
-  /// body, after the left inset. Centred and tall bottom-aligned destinations need [centredRailSafeArea].
+  /// body, after the left inset. Destinations need [centredRailSafeArea] to stay clear of the status display and the
+  /// camera.
   required final bool followsSystemBar,
 
   /// Whether the system status bar is hidden, from [VerticalBarEdge.statusBarHiddenOf].
@@ -31,6 +32,20 @@ class const RailPlacement({
   /// Relevant only when [followsSystemBar] is true; false for width-based rails. Duo outer landscape keeps a status
   /// column while it hides the status display.
   final bool statusBarHidden = false,
+
+  /// Distance from the window's top to the start of the system's item region ([VerticalBarRegion]) on [edge].
+  ///
+  /// 0 for width-based rails and while no region is known. In Duo outer landscape with a left column, where the status
+  /// bar is hidden, the camera lies above it (82).
+  final double itemsTopInset = 0,
+
+  /// Distance from the window's bottom, or from the top of a keyboard there, to the end of the system's item region on
+  /// [edge].
+  ///
+  /// 0 for width-based rails, while no region is known, and where another widget already covers the bottom inset. It
+  /// equals the bottom safe-area inset except in Duo outer landscape with a right column, where the camera lies below
+  /// the region (82, against an inset of 34).
+  final double itemsBottomInset = 0,
 }) {
   /// Lower edge of the status display in the status column.
   ///
@@ -48,20 +63,31 @@ class const RailPlacement({
   /// Width of a rail that follows the system bar.
   ///
   /// Flush with its edge, the rail is centred 48 from that edge, on the vertical bar's items ([VerticalBarRegion]) and
-  /// the status display. [occupiedWidth] therefore takes 12 more than [statusColumnWidth] from the body.
+  /// the status display; in outer landscape on iOS 27.3 the items are centred at 50. [occupiedWidth] therefore takes 12
+  /// more than [statusColumnWidth] from the body.
   static const double systemRailWidth = 96;
 
   /// Selects the rail placement for [context], or null for bottom navigation.
   ///
   /// A native edge from [VerticalBarEdge.of] takes precedence. Otherwise, [showsRailByWidth] selects a left rail or no
   /// rail from the full window width ([MediaQuery.sizeOf]), not from a pane's layout constraints.
+  ///
+  /// With a native edge it also reads [VerticalBarRegion.of] and the bottom view inset and padding, for
+  /// [itemsTopInset] and [itemsBottomInset]. Outside a `Scaffold` that resizes for the keyboard, [itemsBottomInset]
+  /// follows the keyboard; inside its body it drops to 0 once the keyboard covers the bottom safe area.
   static RailPlacement? of(BuildContext context, {required bool Function(double windowWidth) showsRailByWidth}) {
     final systemEdge = VerticalBarEdge.of(context);
     if (systemEdge != null) {
+      final region = VerticalBarRegion.of(context);
+      final hasRegion = region != null && region.edge == systemEdge;
       return RailPlacement(
         edge: systemEdge,
         followsSystemBar: true,
         statusBarHidden: VerticalBarEdge.statusBarHiddenOf(context),
+        itemsTopInset: hasRegion ? region.rect.top : 0,
+        itemsBottomInset: hasRegion && MediaQuery.viewPaddingOf(context).bottom > 0
+            ? math.max(0, region.viewSize.height - region.rect.bottom - MediaQuery.viewInsetsOf(context).bottom)
+            : 0,
       );
     }
     if (showsRailByWidth(MediaQuery.sizeOf(context).width)) {
@@ -99,21 +125,26 @@ class const RailPlacement({
   ///
   /// [railSafeArea] must come from [railSafeAreaOf]; pass that original value, not this result, to [occupiedWidth].
   /// Width-based rails get it unchanged. Rails that follow the system bar drop their own edge's inset, which the outer
-  /// box already covers, and, while that edge has a status column with a visible status bar, raise the top to at least
-  /// [statusColumnBottom]. A rail taller than the remaining height must scroll, for example
+  /// box already covers. While that edge has a status column, they also keep clear of the status display and the
+  /// camera: the top is at least [statusColumnBottom], or [itemsTopInset] while the status bar is hidden, and the bottom
+  /// at least [itemsBottomInset]. A rail taller than the remaining height must scroll, for example
   /// `NavigationRail(scrollable: true)`.
   ///
-  /// Without it, the application must drop the rail's own inset and keep its controls below the status display itself.
+  /// Without it, the application must drop the rail's own inset and keep its controls clear of the status display and
+  /// the camera itself.
   EdgeInsets centredRailSafeArea(EdgeInsets railSafeArea) {
     if (!followsSystemBar) {
       return railSafeArea;
     }
-    final ownEdgeInset = edge.insetOf(railSafeArea);
     final withoutOwnEdge = edge.withoutInset(railSafeArea);
-    if (ownEdgeInset <= 0 || statusBarHidden) {
+    if (edge.insetOf(railSafeArea) <= 0) {
       return withoutOwnEdge;
     }
-    return withoutOwnEdge.copyWith(top: math.max(withoutOwnEdge.top, statusColumnBottom));
+    final EdgeInsets(:top, :bottom) = withoutOwnEdge;
+    return withoutOwnEdge.copyWith(
+      top: math.max(top, statusBarHidden ? itemsTopInset : statusColumnBottom),
+      bottom: math.max(bottom, itemsBottomInset),
+    );
   }
 
   @override
@@ -121,12 +152,15 @@ class const RailPlacement({
       other is RailPlacement &&
       other.edge == edge &&
       other.followsSystemBar == followsSystemBar &&
-      other.statusBarHidden == statusBarHidden;
+      other.statusBarHidden == statusBarHidden &&
+      other.itemsTopInset == itemsTopInset &&
+      other.itemsBottomInset == itemsBottomInset;
 
   @override
-  int get hashCode => Object.hash(edge, followsSystemBar, statusBarHidden);
+  int get hashCode => Object.hash(edge, followsSystemBar, statusBarHidden, itemsTopInset, itemsBottomInset);
 
   @override
   String toString() =>
-      'RailPlacement(edge: $edge, followsSystemBar: $followsSystemBar, statusBarHidden: $statusBarHidden)';
+      'RailPlacement(edge: $edge, followsSystemBar: $followsSystemBar, statusBarHidden: $statusBarHidden, '
+      'itemsTopInset: $itemsTopInset, itemsBottomInset: $itemsBottomInset)';
 }

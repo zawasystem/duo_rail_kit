@@ -198,6 +198,34 @@ void main() {
       );
     });
 
+    test('iOS 27.3 outer landscape: the column stays as wide as the OS inset, items 2 points further in', () {
+      expect(
+        _columnOf(outerLandscapeRight273),
+        const VerticalBarColumn(
+          edge: HorizontalEdge.right,
+          viewSize: Size(678, 466),
+          column: Rect.fromLTRB(594, 0, 678, 466),
+          items: Rect.fromLTRB(604, 26, 652, 384),
+        ),
+      );
+      expect(
+        _columnOf(outerLandscapeLeft273),
+        const VerticalBarColumn(
+          edge: HorizontalEdge.left,
+          viewSize: Size(678, 466),
+          column: Rect.fromLTRB(0, 0, 84, 466),
+          items: Rect.fromLTRB(26, 82, 74, 432),
+        ),
+      );
+    });
+
+    test('the column is the region plus innerMargin when the OS inset ends inside the region', () {
+      final short = _resolve(innerLandscape, padding: const EdgeInsets.only(right: 71, bottom: 34));
+      expect(short?.width, 84, reason: '951 - 879 + 12');
+      final flush = _resolve(innerLandscape, padding: const EdgeInsets.only(right: 72, bottom: 34));
+      expect(flush?.width, 72, reason: 'the inset holds the whole region');
+    });
+
     test('the column is as wide as the own-side OS inset when that is wider', () {
       final column = _resolve(innerLandscape, padding: const EdgeInsets.only(right: 100, bottom: 34));
       expect(column?.column, const Rect.fromLTRB(851, 0, 951, 669));
@@ -218,7 +246,7 @@ void main() {
         region: _withRect(innerLandscape.region!, const Rect.fromLTRB(875, 124, 931, 635)),
       )!;
       expect(wide.items, const Rect.fromLTRB(875, 124, 931, 635));
-      expect(wide.column, const Rect.fromLTRB(863, 0, 951, 669), reason: 'max(84, 951 - 875 + 12)');
+      expect(wide.column, const Rect.fromLTRB(867, 0, 951, 669), reason: 'the OS inset of 84 holds the region');
       expect(wide.arrange([1, 2])!.groups.map((group) => group!.rect.left), [879, 879]);
       expect(wide.arrange([1])!.groups.single!.cells.single, const Rect.fromLTRB(879, 124, 927, 172));
 
